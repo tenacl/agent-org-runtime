@@ -103,16 +103,21 @@ python -m pip install -e '.[dev]'</code></pre>
         <pre><code>python -m agent_org_runtime.cli list-agents</code></pre>
         <p>또는 wrapper를 쓰면 더 짧다.</p>
         <pre><code>/Users/taikhan/Documents/hermes-vault/tasks/agent-org-runtime/bin/agent-org list-agents</code></pre>
-        <h3>3.3 작업 결과 기록하기</h3>
+        <h3>3.3 run-task로 작업 패킷 만들기</h3>
+        <pre><code>python -m agent_org_runtime.cli run-task \
+  --agent-id research-worker \
+  --task "Team Topologies 공식 자료를 찾아 요약 준비해줘"</code></pre>
+        <p>현재 <code>run-task</code>는 실제 LLM 호출 전 단계다. Agent Card를 읽어 역할 기반 prompt와 output packet을 만들고, Experience Store에 1건의 작업 결과를 기록한다.</p>
+        <h3>3.4 작업 결과 직접 기록하기</h3>
         <pre><code>python -m agent_org_runtime.cli record-result \
   --agent-id research-worker \
   --task-id t1 \
   --success \
   --verifier-score 0.95 \
   --revision-loops 1</code></pre>
-        <h3>3.4 승격 평가하기</h3>
+        <h3>3.5 승격 평가하기</h3>
         <pre><code>python -m agent_org_runtime.cli evaluate-promotion --agent-id research-worker</code></pre>
-        <h3>3.5 실패를 레슨으로 만들기</h3>
+        <h3>3.6 실패를 레슨으로 만들기</h3>
         <pre><code>python -m agent_org_runtime.cli lesson-from-failure \
   --teacher-id research-senior \
   --student-id research-worker \
@@ -198,7 +203,7 @@ python -m pytest -q</code></pre>
       <section id="roadmap">
         <h2>8. 다음 구현 순서</h2>
         <div class="flow">
-          <div class="step"><div class="num">A</div><div><strong><code>run-task</code> 명령 추가</strong><code>agent-org run-task --agent-id research-worker --task "..."</code> 형태로 실제 작업을 시작한다.</div></div>
+          <div class="step"><div class="num">A</div><div><strong><code>run-task</code> 명령 추가 — 완료</strong><code>agent-org run-task --agent-id research-worker --task "..."</code> 형태로 Agent Card 기반 작업 패킷을 만들고 Experience Store에 기록한다. 아직 실제 LLM 호출은 아니며, 다음 단계에서 Model Adapter를 붙인다.</div></div>
           <div class="step"><div class="num">B</div><div><strong>Model Adapter 추가</strong>처음엔 Hermes CLI 호출 또는 OpenAI-compatible API 중 하나만 붙인다.</div></div>
           <div class="step"><div class="num">C</div><div><strong>Verifier Runner 추가</strong>출력물을 rubric으로 채점하고 Experience Store에 자동 기록한다.</div></div>
           <div class="step"><div class="num">D</div><div><strong>독립 Gateway 추가</strong>FastAPI 또는 Telegram Bot API로 research-worker와 직접 대화한다.</div></div>

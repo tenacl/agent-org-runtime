@@ -9,6 +9,7 @@ from .experience import ExperienceStore
 from .lesson import LessonStore
 from .promotion import PromotionPolicy
 from .registry import AgentRegistry
+from .runner import AgentRunner
 from .training import TrainingLoop
 
 
@@ -32,6 +33,13 @@ def app() -> None:
     evaluate.add_argument("--agents-dir", default="examples/agents")
     evaluate.add_argument("--db", default=".agent-org/experience.db")
     evaluate.add_argument("--agent-id", required=True)
+
+    run_task = sub.add_parser("run-task", help="Run a task through an Agent Card and record first-pass evidence")
+    run_task.add_argument("--agents-dir", default="examples/agents")
+    run_task.add_argument("--db", default=".agent-org/experience.db")
+    run_task.add_argument("--agent-id", required=True)
+    run_task.add_argument("--task", required=True)
+    run_task.add_argument("--task-id")
 
     lesson = sub.add_parser("lesson-from-failure", help="Create a lesson package from a verified failure")
     lesson.add_argument("--lessons-dir", default=".agent-org/lessons")
@@ -60,6 +68,17 @@ def app() -> None:
         store = ExperienceStore(Path(args.db))
         decision = PromotionPolicy(registry, store).evaluate(args.agent_id)
         print(json.dumps(asdict(decision), default=str, ensure_ascii=False, indent=2))
+        return
+
+    if args.command == "run-task":
+        registry = AgentRegistry.from_directory(Path(args.agents_dir))
+        store = ExperienceStore(Path(args.db))
+        result = AgentRunner(registry=registry, experience_store=store).run_task(
+            agent_id=args.agent_id,
+            task=args.task,
+            task_id=args.task_id,
+        )
+        print(json.dumps(asdict(result), default=str, ensure_ascii=False, indent=2))
         return
 
     if args.command == "lesson-from-failure":

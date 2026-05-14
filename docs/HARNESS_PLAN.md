@@ -38,26 +38,47 @@ Experience Store + Lesson Store + Promotion Policy
 
 ## 단계별 구현
 
-### Phase 1: run-task CLI
+### Phase 1: run-task CLI — 완료된 1차 버전
 
-목표: 아래 명령으로 research-worker가 실제 task를 수행하게 만든다.
+목표: 아래 명령으로 research-worker가 Agent Card를 기반으로 작업 패킷을 만들고 Experience Store에 기록한다.
 
 ```bash
 agent-org run-task --agent-id research-worker --task "Team Topologies 공식 자료 찾아서 요약해줘"
 ```
 
-구현 파일:
+현재 구현 파일:
 
 - `src/agent_org_runtime/runner.py`
-- `src/agent_org_runtime/prompting.py`
-- `src/agent_org_runtime/model_adapter.py`
-- `tests/test_runner.py`
+- `src/agent_org_runtime/models.py`의 `TaskRunResult`
+- `src/agent_org_runtime/cli.py`의 `run-task` subcommand
+- `tests/test_agent_org_runtime.py`의 run-task 테스트
+
+현재 한계:
+
+- 아직 실제 LLM 호출은 하지 않는다.
+- `local-deterministic-runner`가 Agent Card 기반 prompt/output 패킷을 생성한다.
+- 다음 단계에서 `_execute_locally`를 Model Adapter로 교체하면 된다.
 
 검증:
 
 - Agent Card가 prompt에 반영되는지 테스트
-- 권한 없는 도구 요청이 막히는지 테스트
+- 알 수 없는 agent id가 실패하는지 테스트
 - 작업 결과가 Experience Store에 기록되는지 테스트
+
+### Phase 1-B: Model Adapter 연결
+
+목표: `run-task`가 실제 LLM 호출을 수행하게 만든다.
+
+구현 파일:
+
+- `src/agent_org_runtime/model_adapter.py`
+- `tests/test_model_adapter.py`
+
+검증:
+
+- fake adapter로 deterministic 테스트
+- 실제 API key 없이도 테스트 가능해야 함
+- 외부 모델 호출은 integration 옵션으로 분리
 
 ### Phase 2: Verifier Runner
 

@@ -97,6 +97,19 @@ class PromotionDecision:
 
 
 @dataclass(frozen=True)
+class TaskRunResult:
+    agent_id: str
+    task_id: str
+    task: str
+    prompt: str
+    output: str
+    success: bool
+    verifier_score: float
+    revision_loops: int
+    policy_violations: int
+
+
+@dataclass(frozen=True)
 class EvalCase:
     task: str
     expected_behaviors: list[str]

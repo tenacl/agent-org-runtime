@@ -9,6 +9,7 @@
 - Promotion Policy 평가
 - 실패 사례를 Lesson Package + Eval Case로 저장
 - CLI로 에이전트 조회, 작업 결과 기록, 승격 평가, 레슨 생성
+- `run-task`로 Agent Card 기반 작업 패킷 생성 및 Experience Store 자동 기록
 
 ## 빠른 실행
 
@@ -20,6 +21,7 @@ python -m pip install --upgrade pip
 python -m pip install -e '.[dev]'
 
 python -m agent_org_runtime.cli list-agents
+python -m agent_org_runtime.cli run-task --agent-id research-worker --task "Team Topologies 공식 자료를 찾아 요약 준비해줘"
 
 python -m agent_org_runtime.cli record-result --agent-id research-worker --task-id t1 --success --verifier-score 0.95 --revision-loops 1
 python -m agent_org_runtime.cli record-result --agent-id research-worker --task-id t2 --success --verifier-score 0.95 --revision-loops 1

@@ -6,6 +6,7 @@ from agent_org_runtime.experience import ExperienceStore
 from agent_org_runtime.promotion import PromotionPolicy
 from agent_org_runtime.lesson import LessonStore
 from agent_org_runtime.training import TrainingLoop
+from agent_org_runtime.runner import AgentRunner
 
 
 def test_registry_loads_agent_cards_and_keeps_narrow_responsibility(tmp_path: Path):
@@ -103,3 +104,42 @@ def test_training_loop_turns_failed_work_into_lesson_and_eval_case(tmp_path: Pat
     ]
     assert saved.teacher_id == "research-senior"
     assert saved.student_id == "research-worker"
+
+
+def test_run_task_builds_role_bound_prompt_and_records_experience(tmp_path: Path):
+    registry = AgentRegistry.from_directory(Path("examples/agents"))
+    store = ExperienceStore(tmp_path / "experience.db")
+    runner = AgentRunner(registry=registry, experience_store=store)
+
+    result = runner.run_task(
+        agent_id="research-worker",
+        task="Find primary sources about Team Topologies",
+        task_id="rt1",
+    )
+
+    assert result.agent_id == "research-worker"
+    assert result.task_id == "rt1"
+    assert result.success is True
+    assert "Find and summarize primary sources" in result.prompt
+    assert "source discovery" in result.prompt
+    assert "Allowed tools: web_search, read_file" in result.prompt
+    assert "can_write_files=False" in result.prompt
+    assert "Task: Find primary sources about Team Topologies" in result.output
+
+    summary = store.summarize("research-worker")
+    assert summary.completed_tasks == 1
+    assert summary.success_rate == 1.0
+    assert summary.avg_verifier_score == 0.8
+
+
+def test_run_task_rejects_unknown_agent(tmp_path: Path):
+    registry = AgentRegistry.from_directory(Path("examples/agents"))
+    store = ExperienceStore(tmp_path / "experience.db")
+    runner = AgentRunner(registry=registry, experience_store=store)
+
+    try:
+        runner.run_task(agent_id="missing-agent", task="Do work", task_id="x")
+    except KeyError as exc:
+        assert "Unknown agent" in str(exc)
+    else:
+        raise AssertionError("missing agent should fail")
