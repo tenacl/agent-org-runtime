@@ -14,18 +14,24 @@
 
 ```bash
 cd /Users/taikhan/Documents/hermes-vault/tasks/agent-org-runtime
-PYTHONPATH=src python -m agent_org_runtime.cli list-agents
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e '.[dev]'
 
-PYTHONPATH=src python -m agent_org_runtime.cli record-result --agent-id research-worker --task-id t1 --success --verifier-score 0.95 --revision-loops 1
-PYTHONPATH=src python -m agent_org_runtime.cli record-result --agent-id research-worker --task-id t2 --success --verifier-score 0.95 --revision-loops 1
-PYTHONPATH=src python -m agent_org_runtime.cli record-result --agent-id research-worker --task-id t3 --success --verifier-score 0.95 --revision-loops 1
-PYTHONPATH=src python -m agent_org_runtime.cli evaluate-promotion --agent-id research-worker
+python -m agent_org_runtime.cli list-agents
+
+python -m agent_org_runtime.cli record-result --agent-id research-worker --task-id t1 --success --verifier-score 0.95 --revision-loops 1
+python -m agent_org_runtime.cli record-result --agent-id research-worker --task-id t2 --success --verifier-score 0.95 --revision-loops 1
+python -m agent_org_runtime.cli record-result --agent-id research-worker --task-id t3 --success --verifier-score 0.95 --revision-loops 1
+python -m agent_org_runtime.cli evaluate-promotion --agent-id research-worker
 ```
 
 ## 테스트
 
 ```bash
-PYTHONPATH=src pytest -q
+source .venv/bin/activate
+python -m pytest -q
 ```
 
 ## 핵심 개념

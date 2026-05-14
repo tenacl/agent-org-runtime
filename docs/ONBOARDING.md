@@ -6,7 +6,18 @@
 - pytest
 - PyYAML
 
-현재 Hermes 환경에서는 `PYTHONPATH=src pytest -q`로 바로 검증했습니다.
+현재 Hermes 환경에서는 아래 순서로 검증했습니다.
+
+```bash
+cd /Users/taikhan/Documents/hermes-vault/tasks/agent-org-runtime
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e '.[dev]'
+python -m pytest -q
+```
+
+macOS zsh에서는 `python`/`pytest` 명령이 없을 수 있으므로, 처음에는 반드시 `python3.11`로 venv를 만든 뒤 `.venv` 안의 `python -m pytest`를 사용합니다.
 
 ## 2. 프로젝트 구조
 
