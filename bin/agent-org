@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="/Users/taikhan/Documents/hermes-vault/tasks/agent-org-runtime"
+cd "$ROOT"
+if [ ! -x "$ROOT/.venv/bin/python" ]; then
+  python3.11 -m venv "$ROOT/.venv"
+fi
+if ! "$ROOT/.venv/bin/python" -c 'import agent_org_runtime' >/dev/null 2>&1; then
+  "$ROOT/.venv/bin/python" -m pip install -e '.[dev]' >/dev/null
+fi
+exec "$ROOT/.venv/bin/python" -m agent_org_runtime.cli "$@"
