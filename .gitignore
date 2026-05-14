@@ -6,3 +6,5 @@ __pycache__/
 .DS_Store
 .agent-org*/
 .agent-org-demo-agents.json
+
+src/agent_org_runtime.egg-info/
