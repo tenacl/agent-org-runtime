@@ -7,6 +7,7 @@ from agent_org_runtime.promotion import PromotionPolicy
 from agent_org_runtime.lesson import LessonStore
 from agent_org_runtime.training import TrainingLoop
 from agent_org_runtime.runner import AgentRunner
+from agent_org_runtime.model_adapter import CommandModelAdapter, FakeModelAdapter, LocalModelAdapter
 
 
 def test_registry_loads_agent_cards_and_keeps_narrow_responsibility(tmp_path: Path):
@@ -143,3 +144,47 @@ def test_run_task_rejects_unknown_agent(tmp_path: Path):
         assert "Unknown agent" in str(exc)
     else:
         raise AssertionError("missing agent should fail")
+
+
+def test_run_task_uses_injected_model_adapter_and_records_adapter_metadata(tmp_path: Path):
+    registry = AgentRegistry.from_directory(Path("examples/agents"))
+    store = ExperienceStore(tmp_path / "experience.db")
+    adapter = FakeModelAdapter(output="fake model answer", provider="fake", model="unit-test-model")
+    runner = AgentRunner(registry=registry, experience_store=store, model_adapter=adapter)
+
+    result = runner.run_task(
+        agent_id="research-worker",
+        task="Find primary sources about agent harnesses",
+        task_id="adapter-rt1",
+    )
+
+    assert result.output == "fake model answer"
+    assert result.model_provider == "fake"
+    assert result.model_name == "unit-test-model"
+    assert adapter.last_prompt is not None
+    assert "Find primary sources about agent harnesses" in adapter.last_prompt
+
+    summary = store.summarize("research-worker")
+    assert summary.completed_tasks == 1
+
+
+def test_command_model_adapter_sends_prompt_to_command_stdin_and_returns_stdout():
+    adapter = CommandModelAdapter(
+        command=["python3.11", "-c", "import sys; print('MODEL:' + sys.stdin.read().splitlines()[-1])"],
+        timeout_seconds=5,
+    )
+
+    response = adapter.generate("line one\nTask: Summarize source")
+
+    assert response.text == "MODEL:Task: Summarize source"
+    assert response.provider == "command"
+    assert response.model == "python3.11 -c import sys; print('MODEL:' + sys.stdin.read().splitlines()[-1])"
+
+
+def test_local_model_adapter_keeps_offline_deterministic_fallback():
+    response = LocalModelAdapter().generate("Role prompt\nTask: Offline smoke")
+
+    assert response.provider == "local"
+    assert response.model == "deterministic"
+    assert "Mode: local-deterministic-runner" in response.text
+    assert "Task: Offline smoke" in response.text

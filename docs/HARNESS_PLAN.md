@@ -65,20 +65,43 @@ agent-org run-task --agent-id research-worker --task "Team Topologies 공식 자
 - 알 수 없는 agent id가 실패하는지 테스트
 - 작업 결과가 Experience Store에 기록되는지 테스트
 
-### Phase 1-B: Model Adapter 연결
+### Phase 1-B: Model Adapter 연결 — 완료된 1차 버전
 
-목표: `run-task`가 실제 LLM 호출을 수행하게 만든다.
+목표: `run-task`가 Agent Runner 내부에 고정된 local 실행이 아니라, 교체 가능한 Model Adapter를 통해 backend를 호출하게 만든다.
 
 구현 파일:
 
 - `src/agent_org_runtime/model_adapter.py`
-- `tests/test_model_adapter.py`
+- `src/agent_org_runtime/runner.py`의 adapter injection
+- `src/agent_org_runtime/cli.py`의 `--model-adapter`, `--model-command`
+- `tests/test_agent_org_runtime.py`의 adapter 테스트
+
+지원 adapter:
+
+- `local`: API key 없이 동작하는 deterministic fallback
+- `command`: prompt를 stdin으로 넘기고 stdout을 모델 응답으로 받는 local command backend
+
+사용 예:
+
+```bash
+agent-org run-task \
+  --agent-id research-worker \
+  --task "Team Topologies 공식 자료 찾아서 요약해줘" \
+  --model-adapter command \
+  --model-command 'python3.11 -c "import sys; print(sys.stdin.read())"'
+```
 
 검증:
 
-- fake adapter로 deterministic 테스트
+- fake adapter로 AgentRunner가 prompt를 adapter에 전달하는지 테스트
+- command adapter가 stdin/stdout 경계를 지키는지 테스트
+- local adapter가 오프라인 fallback으로 계속 동작하는지 테스트
 - 실제 API key 없이도 테스트 가능해야 함
-- 외부 모델 호출은 integration 옵션으로 분리
+
+현재 한계:
+
+- OpenAI/Anthropic/Ollama/Hermes 전용 adapter는 아직 직접 구현하지 않았다.
+- 다만 `command` adapter를 통해 로컬 wrapper, `ollama run`, `llm`, Hermes CLI류 명령을 붙일 수 있는 경계는 생겼다.
 
 ### Phase 2: Verifier Runner
 

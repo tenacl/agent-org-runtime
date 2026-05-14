@@ -3,6 +3,7 @@ from __future__ import annotations
 from uuid import uuid4
 
 from .experience import ExperienceStore
+from .model_adapter import LocalModelAdapter, ModelAdapter
 from .models import AgentCard, TaskRunResult
 from .registry import AgentRegistry
 
@@ -16,25 +17,33 @@ class AgentRunner:
     `_execute_locally` with a real Model Adapter without changing the CLI shape.
     """
 
-    def __init__(self, registry: AgentRegistry, experience_store: ExperienceStore):
+    def __init__(
+        self,
+        registry: AgentRegistry,
+        experience_store: ExperienceStore,
+        model_adapter: ModelAdapter | None = None,
+    ):
         self.registry = registry
         self.experience_store = experience_store
+        self.model_adapter = model_adapter or LocalModelAdapter()
 
     def run_task(self, agent_id: str, task: str, task_id: str | None = None) -> TaskRunResult:
         card = self.registry.get(agent_id)
         task_id = task_id or f"task-{uuid4().hex[:12]}"
         prompt = self.build_prompt(card, task)
-        output = self._execute_locally(card, task, prompt)
+        model_response = self.model_adapter.generate(prompt)
         result = TaskRunResult(
             agent_id=agent_id,
             task_id=task_id,
             task=task,
             prompt=prompt,
-            output=output,
+            output=model_response.text,
             success=True,
             verifier_score=0.8,
             revision_loops=0,
             policy_violations=0,
+            model_provider=model_response.provider,
+            model_name=model_response.model,
         )
         self.experience_store.record_result(
             agent_id=result.agent_id,
@@ -67,15 +76,4 @@ class AgentRunner:
             "- Label unknowns instead of guessing.\n"
             "- Prefer primary sources when research is required.\n"
             f"Task: {task}"
-        )
-
-    @staticmethod
-    def _execute_locally(card: AgentCard, task: str, prompt: str) -> str:
-        return (
-            f"Task: {task}\n"
-            f"Agent: {card.id}\n"
-            "Mode: local-deterministic-runner\n"
-            "Result: Task packet prepared from Agent Card. "
-            "A real Model Adapter can now replace this local runner.\n"
-            "Next required check: send this output to a Verifier Runner before promotion evidence is trusted."
         )

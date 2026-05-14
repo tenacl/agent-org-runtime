@@ -107,6 +107,8 @@ class TaskRunResult:
     verifier_score: float
     revision_loops: int
     policy_violations: int
+    model_provider: str
+    model_name: str
 
 
 @dataclass(frozen=True)

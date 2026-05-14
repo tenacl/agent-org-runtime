@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .experience import ExperienceStore
 from .lesson import LessonStore
+from .model_adapter import build_model_adapter
 from .promotion import PromotionPolicy
 from .registry import AgentRegistry
 from .runner import AgentRunner
@@ -40,6 +41,13 @@ def app() -> None:
     run_task.add_argument("--agent-id", required=True)
     run_task.add_argument("--task", required=True)
     run_task.add_argument("--task-id")
+    run_task.add_argument(
+        "--model-adapter",
+        choices=["local", "command"],
+        default="local",
+        help="Model backend to use. local is deterministic/offline; command sends the prompt to --model-command stdin.",
+    )
+    run_task.add_argument("--model-command", help="Shell command used when --model-adapter=command")
 
     lesson = sub.add_parser("lesson-from-failure", help="Create a lesson package from a verified failure")
     lesson.add_argument("--lessons-dir", default=".agent-org/lessons")
@@ -73,7 +81,8 @@ def app() -> None:
     if args.command == "run-task":
         registry = AgentRegistry.from_directory(Path(args.agents_dir))
         store = ExperienceStore(Path(args.db))
-        result = AgentRunner(registry=registry, experience_store=store).run_task(
+        model_adapter = build_model_adapter(args.model_adapter, args.model_command)
+        result = AgentRunner(registry=registry, experience_store=store, model_adapter=model_adapter).run_task(
             agent_id=args.agent_id,
             task=args.task,
             task_id=args.task_id,
