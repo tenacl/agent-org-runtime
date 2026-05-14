@@ -1,0 +1,47 @@
+# Agent Org Runtime MVP
+
+에이전트 조직을 “프롬프트 모음”이 아니라 **승격 기준, 경험 로그, Lesson Pack, 검증 가능한 교육 루프**로 다루기 위한 최소 런타임입니다.
+
+## 현재 MVP 범위
+
+- YAML 기반 Agent Card 로딩
+- SQLite 기반 Experience Store
+- Promotion Policy 평가
+- 실패 사례를 Lesson Package + Eval Case로 저장
+- CLI로 에이전트 조회, 작업 결과 기록, 승격 평가, 레슨 생성
+
+## 빠른 실행
+
+```bash
+cd /Users/taikhan/Documents/hermes-vault/tasks/agent-org-runtime
+PYTHONPATH=src python -m agent_org_runtime.cli list-agents
+
+PYTHONPATH=src python -m agent_org_runtime.cli record-result --agent-id research-worker --task-id t1 --success --verifier-score 0.95 --revision-loops 1
+PYTHONPATH=src python -m agent_org_runtime.cli record-result --agent-id research-worker --task-id t2 --success --verifier-score 0.95 --revision-loops 1
+PYTHONPATH=src python -m agent_org_runtime.cli record-result --agent-id research-worker --task-id t3 --success --verifier-score 0.95 --revision-loops 1
+PYTHONPATH=src python -m agent_org_runtime.cli evaluate-promotion --agent-id research-worker
+```
+
+## 테스트
+
+```bash
+PYTHONPATH=src pytest -q
+```
+
+## 핵심 개념
+
+- **Agent Card**: 역할, 책임, 도구, 권한, 승격 기준
+- **Experience Store**: 작업 결과, 검증 점수, 수정 루프, 정책 위반 로그
+- **Promotion Policy**: 감으로 승격하지 않고 evidence threshold로 판단
+- **Lesson Package**: 실패를 rule/example/rubric/eval case로 바꾼 교육 단위
+- **Training Loop**: Teacher → Student → Verifier → Lesson Store로 이어지는 피드백 루프
+
+## 아직 제외
+
+- 실제 LLM 호출
+- 자동 하위 에이전트 생성
+- 복잡한 DAG 워크플로
+- 웹 UI
+- 장기 자율 실행
+
+이 MVP는 먼저 “승격과 교육을 데이터 구조로 고정하는 것”에 집중합니다.

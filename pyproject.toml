@@ -1,0 +1,23 @@
+[project]
+name = "agent-org-runtime"
+version = "0.1.0"
+description = "Minimal runtime for agent promotion, lessons, and training loops"
+requires-python = ">=3.11"
+dependencies = [
+  "pydantic>=2.0",
+  "typer>=0.12",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+agent-org = "agent_org_runtime.cli:app"
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
